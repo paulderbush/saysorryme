@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>saysorry.me</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=SF+Pro+Display:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --pink-bg: #fdeff3;
+    --pink-bg-2: #fce4ec;
+    --text: #1d1d1f;
+    --muted: #9a9aa0;
+    --ai-grad: linear-gradient(90deg, #2b7fff 0%, #9b59e0 30%, #e8479c 60%, #ff6a3d 100%);
+  }
+
+  html, body {
+    height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", sans-serif;
+    color: var(--text);
+    background: var(--pink-bg);
+    overflow-x: hidden;
+  }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 24px;
+    position: relative;
+  }
+
+  /* soft white blobs on the pink background */
+  .blob {
+    position: fixed;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.75);
+    filter: blur(60px);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .blob.b1 { width: 520px; height: 520px; top: -160px; left: -140px; }
+  .blob.b2 { width: 420px; height: 420px; top: 20%; right: -120px; background: rgba(255,255,255,0.65); }
+  .blob.b3 { width: 600px; height: 600px; bottom: -220px; left: 20%; background: rgba(255,255,255,0.7); }
+  .blob.b4 { width: 320px; height: 320px; top: 55%; left: 8%; background: rgba(255,255,255,0.55); filter: blur(50px); }
+  .blob.b5 { width: 280px; height: 280px; top: 8%; left: 45%; background: rgba(255,255,255,0.5); filter: blur(55px); }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 780px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 40px;
+  }
+
+  .header {
+    text-align: center;
+    line-height: 1.05;
+  }
+
+  .header .welcome,
+  .header .brand {
+    font-size: clamp(48px, 8vw, 84px);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    display: block;
+  }
+
+  .header .welcome {
+    color: #1d1d1f;
+  }
+
+  .header .brand {
+    margin-top: 4px;
+    background: var(--ai-grad);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+  }
+
+  .subtitle {
+    text-align: center;
+    font-size: clamp(16px, 1.6vw, 19px);
+    color: #4a4a52;
+    font-weight: 400;
+    max-width: 620px;
+    line-height: 1.5;
+    margin-top: -18px;
+  }
+
+  .form {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    margin-top: 8px;
+  }
+
+  .field {
+    background: #ffffff;
+    border-radius: 50px;
+    border: 1px solid rgba(0,0,0,0.04);
+    box-shadow: 0 10px 40px rgba(231, 160, 185, 0.22);
+    padding: 22px 28px;
+    position: relative;
+  }
+
+  .field input.single-line {
+    width: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 17px;
+    font-family: inherit;
+    color: var(--text);
+  }
+
+  .field input.single-line::placeholder {
+    color: #b5b5bb;
+    font-weight: 400;
+  }
+
+  .field.message {
+    padding: 24px 28px 64px 28px;
+    min-height: 170px;
+  }
+
+  .field.message textarea {
+    width: 100%;
+    min-height: 110px;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 17px;
+    font-family: inherit;
+    color: var(--text);
+    resize: none;
+    line-height: 1.5;
+  }
+
+  .field.message textarea::placeholder {
+    color: #b5b5bb;
+    font-weight: 400;
+  }
+
+  .field.message .controls {
+    position: absolute;
+    right: 20px;
+    bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .mic-btn {
+    width: 36px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    color: #6e6e73;
+  }
+  .mic-btn svg { width: 20px; height: 20px; }
+
+  .send-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    background: var(--ai-grad);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 18px rgba(232, 71, 156, 0.35);
+    transition: transform 0.15s ease;
+  }
+  .send-btn:hover { transform: translateY(-1px) scale(1.03); }
+  .send-btn:active { transform: scale(0.97); }
+  .send-btn svg { width: 20px; height: 20px; color: #fff; }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(20, 20, 30, 0.35);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+  .modal-backdrop.open {
+    display: flex;
+    opacity: 1;
+  }
+
+  .modal {
+    background: #ffffff;
+    border-radius: 28px;
+    padding: 32px 32px 24px 32px;
+    width: min(92%, 420px);
+    box-shadow: 0 25px 60px rgba(0,0,0,0.25);
+    text-align: center;
+    transform: scale(0.96);
+    transition: transform 0.2s ease;
+  }
+  .modal-backdrop.open .modal { transform: scale(1); }
+
+  .modal h3 {
+    font-size: 20px;
+    font-weight: 600;
+    color: #1d1d1f;
+    margin-bottom: 24px;
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 12px;
+  }
+
+  .btn {
+    flex: 1;
+    padding: 14px 20px;
+    border-radius: 999px;
+    border: none;
+    font-size: 16px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: transform 0.12s ease, opacity 0.12s ease;
+  }
+  .btn:active { transform: scale(0.97); }
+
+  .btn-no {
+    background: #f2f2f4;
+    color: #1d1d1f;
+  }
+  .btn-no:hover { background: #e8e8ec; }
+
+  .btn-yes {
+    background: var(--ai-grad);
+    color: #fff;
+    box-shadow: 0 6px 16px rgba(232, 71, 156, 0.3);
+  }
+  .btn-yes:hover { opacity: 0.95; }
+
+  @media (max-width: 600px) {
+    .field { padding: 18px 22px; border-radius: 36px; }
+    .field.message { padding: 20px 22px 58px 22px; border-radius: 36px; }
+    .field.message .controls { right: 14px; bottom: 14px; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="blob b1"></div>
+  <div class="blob b2"></div>
+  <div class="blob b3"></div>
+  <div class="blob b4"></div>
+  <div class="blob b5"></div>
+
+  <main class="container">
+    <h1 class="header">
+      <span class="welcome">Welcome to</span>
+      <span class="brand">saysorry.me</span>
+    </h1>
+
+    <p class="subtitle">a new AI-powered service — the best way to say sorry.</p>
+
+    <div class="form">
+      <div class="field">
+        <input
+          type="text"
+          id="nameInput"
+          class="single-line"
+          placeholder="Type a person's name you want to say sorry to"
+          autocomplete="off"
+        />
+      </div>
+
+      <div class="field message">
+        <textarea id="messageInput" placeholder="Say your sorry"></textarea>
+        <div class="controls">
+          <button class="mic-btn" aria-label="Microphone" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+              <line x1="12" y1="19" x2="12" y2="23"/>
+              <line x1="8" y1="23" x2="16" y2="23"/>
+            </svg>
+          </button>
+          <button id="sendBtn" class="send-btn" aria-label="Send" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="19" x2="12" y2="5"/>
+              <polyline points="5 12 12 5 19 12"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="modal-backdrop" id="modal">
+    <div class="modal" role="dialog" aria-modal="true">
+      <h3>Are you sure you want to send?</h3>
+      <div class="modal-actions">
+        <button class="btn btn-no" id="btnNo" type="button">No</button>
+        <button class="btn btn-yes" id="btnYes" type="button">Yes</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const sendBtn = document.getElementById('sendBtn');
+    const modal = document.getElementById('modal');
+    const btnYes = document.getElementById('btnYes');
+    const btnNo = document.getElementById('btnNo');
+
+    function openModal() { modal.classList.add('open'); }
+    function closeModal() { modal.classList.remove('open'); }
+
+    sendBtn.addEventListener('click', openModal);
+    btnYes.addEventListener('click', closeModal);
+    btnNo.addEventListener('click', closeModal);
+
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+  </script>
+
+</body>
+</html>
